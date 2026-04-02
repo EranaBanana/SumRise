@@ -397,7 +397,10 @@ input:focus, select:focus {
             <div id="practiceContainer" class="card" style="display:none;">
                 <h3>Your Problems</h3>
                 <div id="practiceList" class="problem-list"></div>
-                <button class="btn btn-primary" style="margin-top:2rem;" onclick="submitPractice()">Finish Practice</button>
+                <div style="display:flex; gap:1rem; margin-top:2rem; flex-wrap:wrap;">
+                    <button class="btn btn-primary" onclick="submitPractice()">Finish Practice</button>
+                    <button class="btn btn-secondary" onclick="exportWorksheet(practiceData, 'Practice Worksheet')">&#128438; Print Worksheet</button>
+                </div>
             </div>
         </div>
 
@@ -411,7 +414,10 @@ input:focus, select:focus {
             <div id="testContainer" class="card" style="display:none;">
                 <h3>Test in Progress</h3>
                 <div id="testList" class="problem-list"></div>
-                <button class="btn btn-primary" style="margin-top:2rem; width:100%;" onclick="submitTest()">Submit Test</button>
+                <div style="display:flex; gap:1rem; margin-top:2rem; flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="flex:1;" onclick="submitTest()">Submit Test</button>
+                    <button class="btn btn-secondary" onclick="exportWorksheet(testData, 'Test Worksheet')">&#128438; Print Worksheet</button>
+                </div>
             </div>
             <div id="testResults" class="card" style="display:none; text-align:center;">
                 <h2>Test Complete!</h2>
@@ -1287,6 +1293,48 @@ input:focus, select:focus {
     function toggleHelp(id) {
         const el = document.getElementById(id);
         el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function exportWorksheet(data, title) {
+        if (!data || data.length === 0) { alert('No problems to print.'); return; }
+        const name = app.currentUser ? app.currentUser.name : 'Student';
+        const date = new Date().toLocaleDateString();
+        const cols = [data.slice(0, Math.ceil(data.length / 2)), data.slice(Math.ceil(data.length / 2))];
+        function buildCol(problems, offset) {
+            return problems.map(function(p, i) {
+                return '<div class="prob-row"><span class="prob-num">' + (offset + i + 1) + '.</span><span class="prob-q">' + p.q + ' = </span><span class="prob-ans"></span></div>';
+            }).join('');
+        }
+        const html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' + title + '</title><style>' +
+            'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;margin:0;padding:2cm;color:#111;background:#fff;}' +
+            'h1{font-size:1.4rem;margin:0 0 0.25rem;}' +
+            '.meta{display:flex;gap:3rem;font-size:0.9rem;margin-bottom:1.5rem;border-bottom:1px solid #ccc;padding-bottom:0.75rem;}' +
+            '.meta-field{display:flex;gap:0.5rem;align-items:center;}' +
+            '.meta-line{display:inline-block;width:120px;border-bottom:1px solid #555;}' +
+            '.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 3rem;}' +
+            '.col{}' +
+            '.prob-row{display:flex;align-items:baseline;gap:0.5rem;margin-bottom:1.1rem;font-size:1.05rem;break-inside:avoid;}' +
+            '.prob-num{min-width:1.5rem;font-weight:600;color:#555;font-size:0.9rem;}' +
+            '.prob-q{flex:1;}' +
+            '.prob-ans{display:inline-block;width:80px;border-bottom:1.5px solid #333;}' +
+            '@media print{body{padding:1.5cm;}@page{margin:1.5cm;}}' +
+            '</style></head><body>' +
+            '<h1>SumRise \u2014 ' + title + '</h1>' +
+            '<div class="meta">' +
+            '<div class="meta-field">Name: <span class="meta-line">' + name + '</span></div>' +
+            '<div class="meta-field">Date: <span class="meta-line">' + date + '</span></div>' +
+            '<div class="meta-field">Score: <span class="meta-line"></span></div>' +
+            '</div>' +
+            '<div class="grid">' +
+            '<div class="col">' + buildCol(cols[0], 0) + '</div>' +
+            '<div class="col">' + buildCol(cols[1], cols[0].length) + '</div>' +
+            '</div>' +
+            '</body></html>';
+        const win = window.open('', '_blank');
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(function() { win.print(); }, 400);
     }
 
     function submitPractice() {
