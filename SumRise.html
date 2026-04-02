@@ -1,0 +1,1674 @@
+<header>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <div class="brand">
+        <div class="logo-safe-box">
+            <img src="position-the-winking-banana-character-standing-on-.png" alt="Erana Banana Logo" class="logo-img">
+        </div>
+    </div>
+    <div class="header-controls">
+        <div class="stat-badge" id="headerStreak" style="font-weight:bold; color:var(--warning);">🔥 0 Day Streak</div>
+        <div class="stat-badge" id="headerPoints" style="font-weight:bold; color:var(--secondary);">⭐ 0 Pts</div>
+        <select id="profileSelector" class="profile-selector" onchange="switchProfile(this.value)">
+            <option value="new">+ New Profile</option>
+        </select>
+        <button class="btn btn-secondary" id="themeToggleBtn" style="padding: 0.4rem 0.8rem;" onclick="cycleTheme()" title="Switch theme">🌙</button>
+    </div>
+<style>
+:root {
+    --primary: #4f46e5;
+    --secondary: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+
+    /* Dark is the default base */
+    --bg-main: #111827;
+    --bg-card: #1f2937;
+    --bg-sidebar: #0f172a;
+    --text-main: #f9fafb;
+    --text-muted: #9ca3af;
+    --border-color: #374151;
+    --radius-md: 12px;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.35);
+    --shadow-md: 0 6px 24px rgba(0,0,0,0.5);
+    --aurora-gradient: none;
+}
+
+/* DARK THEME */
+[data-theme="dark"] {
+    --bg-main: #111827;
+    --bg-card: #1f2937;
+    --bg-sidebar: #0f172a;
+    --text-main: #f9fafb;
+    --text-muted: #9ca3af;
+    --border-color: #374151;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.35);
+    --shadow-md: 0 6px 24px rgba(0,0,0,0.5);
+    --aurora-gradient: none;
+}
+
+/* LIGHT THEME */
+[data-theme="light"] {
+    --primary: #4338ca;
+    --secondary: #16a34a;
+    --bg-main: #eef0f6;
+    --bg-card: #ffffff;
+    --bg-sidebar: #e2e5f0;
+    --text-main: #1a1a2e;
+    --text-muted: #5c6478;
+    --border-color: #d1d5db;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+    --shadow-md: 0 6px 24px rgba(0,0,0,0.12);
+    --aurora-gradient: none;
+}
+
+/* AURORA THEME */
+[data-theme="aurora"] {
+    --primary: #a78bfa;
+    --secondary: #34d399;
+    --danger: #f87171;
+    --bg-main: #07071a;
+    --bg-card: rgba(25,15,55,0.88);
+    --bg-sidebar: rgba(12,8,35,0.95);
+    --text-main: #ede9fe;
+    --text-muted: #a5b4fc;
+    --border-color: rgba(167,139,250,0.25);
+    --shadow-sm: 0 2px 12px rgba(139,92,246,0.2);
+    --shadow-md: 0 6px 32px rgba(139,92,246,0.32);
+    --aurora-gradient: linear-gradient(135deg, #07071a 0%, #16073a 28%, #071428 60%, #0a1a07 100%);
+}
+
+/* GLOBAL RESET */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        "Noto Sans",
+        Arial,
+        sans-serif;
+    background: var(--bg-main);
+    color: var(--text-main);
+    margin: 0;
+    min-height: 100vh;
+}
+
+[data-theme="aurora"] body {
+    background: var(--aurora-gradient);
+    background-attachment: fixed;
+}
+
+/* HEADER */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1.5rem;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    z-index: 10;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.logo-safe-box {
+    width: 200px;
+    height: 64px;
+    background: transparent;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+}
+
+[data-theme="light"] .logo-safe-box {
+    background: #ffffff;
+}
+
+.logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* LAYOUT */
+.main-layout {
+    display: flex;
+    height: calc(100vh - 70px);
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    padding: 1rem;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.15);
+}
+
+.nav-item {
+    padding: 0.6rem;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 0.3rem;
+    transition: background 0.15s, color 0.15s;
+    font-size: 0.93rem;
+}
+
+.nav-item:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.nav-item.active {
+    background: var(--primary);
+    color: white;
+}
+
+/* CONTENT */
+.content-area {
+    flex: 1;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+/* CARDS */
+.card {
+    background: var(--bg-card);
+    padding: 1.4rem 1.6rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border-color);
+}
+
+/* BUTTONS */
+.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+.btn:hover { opacity: 0.88; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-secondary {
+    background: var(--border-color);
+    color: var(--text-main);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+/* INPUTS */
+input, select {
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-sidebar);
+    color: var(--text-main);
+    width: 100%;
+    margin-bottom: 0.6rem;
+    transition: border-color 0.15s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* PROBLEM LIST */
+.problem-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.problem-input {
+    width: 80px;
+}
+
+.feedback-correct {
+    color: var(--secondary);
+}
+
+.feedback-incorrect {
+    color: var(--danger);
+}
+
+.help-box {
+    display: none;
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+    padding: 0.9rem 1.1rem;
+    border-radius: 9px;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    width: 100%;
+}
+
+/* SINGLE MODE */
+.huge-problem {
+    font-size: 3rem;
+    text-align: center;
+}
+
+.huge-input {
+    font-size: 2rem;
+    text-align: center;
+    width: 150px;
+    margin: auto;
+    display: block;
+}
+
+/* GRID */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+/* STATS */
+.stat-box {
+    text-align: center;
+}
+
+.stat-val {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+/* MODALS */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.55);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(3px);
+}
+
+.modal {
+    background: var(--bg-card);
+    color: var(--text-main);
+    padding: 1.8rem;
+    border-radius: 14px;
+    width: 350px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+}
+
+/* TIP BOX */
+.tip-banner {
+    margin-top: 2rem;
+    padding: 0.9rem 1rem;
+    background: rgba(79,70,229,0.12);
+    border: 1px solid rgba(79,70,229,0.25);
+    border-radius: 10px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+/* TAB VISIBILITY */
+.tab-view {
+    display: none;
+}
+
+.tab-view.active {
+    display: block;
+}
+</style>
+</header>
+
+<div class="main-layout">
+    <nav class="sidebar" id="sidebarNav">
+        <div class="nav-item active" onclick="switchTab('practice')">📝 Practice</div>
+        <div class="nav-item" onclick="switchTab('test')">🎓 Test Mode</div>
+        <div class="nav-item" onclick="switchTab('timed')">⏱️ Timed Mode</div>
+        <div class="nav-item" onclick="switchTab('adaptive')">🧠 Adaptive Mode</div>
+        <div class="nav-item" onclick="switchTab('progress')">📊 Progress</div>
+        <div class="nav-item" onclick="switchTab('settings')">⚙️ Settings</div>
+        <div class="nav-item" onclick="switchTab('about')">ℹ️ About</div>
+        
+        <div class="tip-banner" id="sidebarTip">
+            <strong>💡 Math Tip:</strong><br>
+            <span id="tipText">Multiplying by 10 just adds a zero to the end of a whole number!</span>
+        </div>
+    </nav>
+
+    <main class="content-area">
+        
+        <!-- PRACTICE TAB -->
+        <div id="tab-practice" class="tab-view active">
+            <div class="card">
+                <h2>Practice Mode</h2>
+                <p>Work at your own pace. Generate 25 problems based on your grade level. Need help? Use the Help button for step-by-step concepts.</p>
+                <div style="display:flex; gap:1rem; align-items:center; margin-bottom: 1rem;">
+                    <select id="practiceGrade" style="width:150px; margin-bottom:0;">
+                        <!-- Populated dynamically -->
+                    </select>
+                    <button class="btn btn-primary" onclick="startPractice()">Generate 25 Problems</button>
+                </div>
+            </div>
+            <div id="practiceContainer" class="card" style="display:none;">
+                <h3>Your Problems</h3>
+                <div id="practiceList" class="problem-list"></div>
+                <button class="btn btn-primary" style="margin-top:2rem;" onclick="submitPractice()">Finish Practice</button>
+            </div>
+        </div>
+
+        <!-- TEST TAB -->
+        <div id="tab-test" class="tab-view">
+            <div class="card">
+                <h2>Test Mode</h2>
+                <p>No help, no retries. Complete the 25 problems and get your score at the end.</p>
+                <button class="btn btn-primary" onclick="startTest()">Start Test</button>
+            </div>
+            <div id="testContainer" class="card" style="display:none;">
+                <h3>Test in Progress</h3>
+                <div id="testList" class="problem-list"></div>
+                <button class="btn btn-primary" style="margin-top:2rem; width:100%;" onclick="submitTest()">Submit Test</button>
+            </div>
+            <div id="testResults" class="card" style="display:none; text-align:center;">
+                <h2>Test Complete!</h2>
+                <h1 id="testScoreDisplay" style="font-size: 3rem; color: var(--primary); margin: 1rem 0;"></h1>
+                <button class="btn btn-primary" onclick="switchTab('progress')">View Progress</button>
+            </div>
+        </div>
+
+        <!-- TIMED TAB -->
+        <div id="tab-timed" class="tab-view">
+            <div class="card">
+                <h2>Timed Mode</h2>
+                <p>How many problems can you solve before time runs out? Problems generate continuously.</p>
+                <div style="display:flex; gap:1rem;">
+                    <button class="btn btn-secondary" onclick="startSingleMode('timed', 5)">5 Minutes</button>
+                    <button class="btn btn-secondary" onclick="startSingleMode('timed', 10)">10 Minutes</button>
+                    <button class="btn btn-secondary" onclick="startSingleMode('timed', 20)">20 Minutes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADAPTIVE TAB -->
+        <div id="tab-adaptive" class="tab-view">
+            <div class="card">
+                <h2>Adaptive Mode</h2>
+                <p>Infinite problem stream. The difficulty automatically adjusts based on your performance and targets your weak areas.</p>
+                <button class="btn btn-primary" onclick="startSingleMode('adaptive')">Start Adaptive Session</button>
+            </div>
+        </div>
+
+        <!-- SINGLE MODE CONTAINER (Used for Timed & Adaptive) -->
+        <div id="singleModeView" class="tab-view">
+            <div class="card single-mode-container">
+                <div id="smHeader" style="width:100%; display:flex; justify-content:space-between; margin-bottom: 2rem;">
+                    <h3 id="smTitle">Mode</h3>
+                    <div id="smTimer" class="timer-display" style="display:none;">05:00</div>
+                    <button class="btn btn-danger" onclick="endSingleMode()">End Session</button>
+                </div>
+                <div id="smStats" style="margin-bottom:1rem; color:var(--text-muted); font-weight:bold;">Solved: 0 | Accuracy: 100%</div>
+                <div id="smProblem" class="huge-problem">5 + 5</div>
+                <input type="text" id="smInput" class="huge-input" autocomplete="off" placeholder="?">
+                <div id="smFeedback" style="height: 30px; font-weight:bold; margin-top:1rem; font-size:1.2rem;"></div>
+            </div>
+        </div>
+
+        <!-- PROGRESS TAB -->
+        <div id="tab-progress" class="tab-view">
+            <div class="card">
+                <h2>Your Dashboard, <span id="dashName"></span></h2>
+                <div class="grid-3" style="margin-top:1.5rem;">
+                    <div class="stat-box">
+                        <div class="stat-val" id="statTotal">0</div>
+                        <div class="stat-label">Total Attempted</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="statAcc">0%</div>
+                        <div class="stat-label">Overall Accuracy</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="statStreak">0</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Category Strengths</h3>
+                    <canvas id="barChart"></canvas>
+                </div>
+                <div class="card">
+                    <h3>Accuracy Over Time (Last 10 Sessions)</h3>
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3>Error Review</h3>
+                    <button class="btn btn-secondary" onclick="app.showModal('errorModal'); renderErrorReview();">Review Mistakes</button>
+                </div>
+                <p style="margin-top:0.5rem; margin-bottom:0;">Review concepts for problems you missed recently.</p>
+            </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="tab-settings" class="tab-view">
+            <div class="card">
+                <h2>Profile Settings</h2>
+                <div class="grid-2">
+                    <div>
+                        <label>Display Name</label>
+                        <input type="text" id="setDisplayName">
+                        <label>Grade Level</label>
+                        <select id="setGrade"></select>
+                        <label>Theme</label>
+                        <select id="setTheme" onchange="applyTheme(this.value)">
+                            <option value="dark">Dark (Default)</option>
+                            <option value="light">Light</option>
+                            <option value="aurora">Aurora</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Daily Goal: Problems</label>
+                        <input type="number" id="setGoalProb" min="5" max="200">
+                        <label>Daily Goal: Time (Minutes)</label>
+                        <input type="number" id="setGoalTime" min="5" max="120">
+                        
+                        <div style="margin-top: 1.5rem;">
+                            <label style="display:flex; align-items:center; gap:0.5rem; font-weight:bold; cursor:pointer;">
+                                <input type="checkbox" id="setSound" style="width:auto; transform:scale(1.5);">
+                                Enable Sound Effects
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="margin-top:1.5rem;" onclick="saveSettings()">Save Preferences</button>
+            </div>
+
+            <div class="card" style="border-color: var(--danger);">
+                <h2 style="color: var(--danger);">Data Management</h2>
+                <p>Export your progress to save it safely, or import from a previous backup. Resetting will clear all progress for this profile.</p>
+                <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                    <button class="btn btn-secondary" onclick="exportData()">Export Data (JSON)</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">Import Data</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+                    <button class="btn btn-danger" onclick="if(confirm('Reset all progress? This cannot be undone.')) resetProgress()">Reset Progress</button>
+                    <button class="btn btn-danger" onclick="if(confirm('Delete profile?')) deleteProfile()">Delete Profile</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABOUT TAB -->
+        <div id="tab-about" class="tab-view">
+            <div class="card">
+                <h2>About SumRise</h2>
+                <p>SumRise is a premium, completely offline math learning tool designed for students from 1st to 12th grade. It requires no internet connection and keeps all data secure on your local device.</p>
+                
+                <h3>Features & Modes</h3>
+                <ul style="margin-left: 1.5rem; margin-bottom: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                    <li><strong>Practice Mode:</strong> 25 customized problems. Explanations available. Learn without pressure.</li>
+                    <li><strong>Test Mode:</strong> 25 problems. No help. Test your knowledge.</li>
+                    <li><strong>Timed Mode:</strong> Race against the clock. Builds math fluency and speed.</li>
+                    <li><strong>Adaptive Mode:</strong> Infinite practice. Difficulty scales based on your strengths and weaknesses.</li>
+                    <li><strong>Progress Tracking:</strong> Visual analytics of category accuracy over time.</li>
+                    <li><strong>Error Review:</strong> Go back and see step-by-step solutions for mistakes.</li>
+                </ul>
+
+                <h3>For Parents</h3>
+                <p>Set daily goals in the Settings tab to encourage regular practice. The Progress tab gives you a clear overview of where your child excels and where they might need more attention. Reviewing mistakes together using the Error Review tool is highly recommended!</p>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="profileModal">
+    <div class="modal">
+        <h2>Create Profile</h2>
+        <p>Welcome to SumRise! Let's get started.</p>
+        <input type="text" id="newProfileName" placeholder="Student Name">
+        <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Grade Level</label>
+        <select id="newProfileGrade"></select>
+        <div style="display:flex; gap:1rem; margin-top:1.5rem;">
+            <button class="btn btn-primary" style="flex:1" onclick="createProfile()">Create</button>
+            <button class="btn btn-secondary" style="flex:1" onclick="app.hideModal('profileModal'); if(!app.currentUser) document.getElementById('profileSelector').value = Object.keys(app.data.users)[0] || 'new';">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="errorModal">
+    <div class="modal" style="width: 600px; max-height:80vh; display:flex; flex-direction:column;">
+        <h2>Error Review</h2>
+        <p>Review the concepts you missed recently.</p>
+        <div id="errorList" style="overflow-y:auto; flex:1; margin-bottom:1rem; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; background:var(--bg-color);">
+            <!-- Populated dynamically -->
+        </div>
+        <button class="btn btn-primary" onclick="app.hideModal('errorModal')">Close</button>
+    </div>
+</div>
+
+<script>
+    /** --- CORE STATE --- */
+    const app = {
+        data: { users: {}, lastActive: null },
+        currentUser: null,
+        activeTab: 'practice',
+        activeModeData: null,
+        mathTips:[
+            "To add fractions: find the LCD first, then add numerators only — never add denominators.",
+            "Multiply by 5 faster: multiply by 10, then halve the result. e.g. 46 × 5 = 230.",
+            "PEMDAS order: Parentheses → Exponents → Multiply/Divide → Add/Subtract.",
+            "Isolate a variable: undo addition with subtraction, undo multiplication with division — one step at a time.",
+            "A negative times a negative is always positive. A negative times a positive is always negative.",
+            "Pythagorean theorem: a² + b² = c² — only for right triangles. c is always the longest side.",
+            "Any number raised to the power of 0 equals 1 (except 0 itself).",
+            "To find a percentage: convert to decimal first, then multiply. e.g. 35% of 80 = 0.35 × 80 = 28.",
+            "Factor quadratics by finding two numbers that multiply to c and add to b in x² + bx + c.",
+            "sin²θ + cos²θ = 1 always. This is the Pythagorean identity — very useful in trig.",
+            "Power rule: d/dx(xⁿ) = n·xⁿ⁻¹. Bring the exponent down and reduce it by 1.",
+            "Arithmetic sequences: each term increases by the same amount. The nth term = a₁ + (n−1)d."
+        ],
+        encouragements:[
+            "Nice work, {name}!", "Good try, keep going, {name}!", "You're a math wizard, {name}!",
+            "Spot on!", "Awesome job, {name}!", "Brilliant!", "Excellent focus, {name}!"
+        ]
+    };
+
+    const defaultCategories = {
+        addition:     { attempted: 0, correct: 0 },
+        subtraction:  { attempted: 0, correct: 0 },
+        multiplication:{ attempted: 0, correct: 0 },
+        division:     { attempted: 0, correct: 0 },
+        fractions:    { attempted: 0, correct: 0 },
+        decimals:     { attempted: 0, correct: 0 },
+        percentages:  { attempted: 0, correct: 0 },
+        orderOfOps:   { attempted: 0, correct: 0 },
+        algebra:      { attempted: 0, correct: 0 },
+        inequalities: { attempted: 0, correct: 0 },
+        algebra1:     { attempted: 0, correct: 0 },
+        geometry:     { attempted: 0, correct: 0 },
+        quadratics:   { attempted: 0, correct: 0 },
+        trig:         { attempted: 0, correct: 0 },
+        precalc:      { attempted: 0, correct: 0 }
+    };
+
+    /** --- INITIALIZATION --- */
+    window.onload = () => {
+        loadData();
+        populateGradeDropdowns();
+        setInterval(updateTip, 15000); // Change math tip every 15s
+        updateTip();
+
+        if (Object.keys(app.data.users).length === 0) {
+            app.showModal('profileModal');
+        } else {
+            let uId = app.data.lastActive || Object.keys(app.data.users)[0];
+            switchProfile(uId, true);
+        }
+    };
+
+    function loadData() {
+        const saved = localStorage.getItem('sumrise_data');
+        if (saved) {
+            try { app.data = JSON.parse(saved); } catch (e) { console.error("Corrupted save"); }
+        }
+        if (!app.data.users) app.data.users = {};
+    }
+
+    function saveData() {
+        if (app.currentUser) app.data.users[app.currentUser.id] = app.currentUser;
+        localStorage.setItem('sumrise_data', JSON.stringify(app.data));
+        updateHeaderStats();
+    }
+
+    function generateId() { return 'u_' + Math.random().toString(36).substr(2, 9); }
+
+    function populateGradeDropdowns() {
+        let options = "";
+        for (let i = 1; i <= 12; i++) options += `<option value="${i}">Grade ${i}</option>`;
+        document.getElementById('newProfileGrade').innerHTML = options;
+        document.getElementById('setGrade').innerHTML = options;
+        document.getElementById('practiceGrade').innerHTML = options;
+    }
+
+    /** --- PROFILE MANAGEMENT --- */
+    function createProfile() {
+        const name = document.getElementById('newProfileName').value.trim();
+        const grade = parseInt(document.getElementById('newProfileGrade').value);
+        if (!name) return alert("Please enter a name.");
+
+        const id = generateId();
+        app.data.users[id] = {
+            id, name, grade,
+            stats: { total: 0, correct: 0 },
+            categories: JSON.parse(JSON.stringify(defaultCategories)),
+            history:[], // { date, mode, attempted, correct, score }
+            mistakes:[], // { q, a, step, date }
+            streak: 0, lastLogin: null,
+            goals: { problems: 25, time: 20 },
+            points: 0,
+            preferences: { theme: 'dark', sound: true }
+        };
+        
+        document.getElementById('newProfileName').value = "";
+        app.hideModal('profileModal');
+        switchProfile(id);
+    }
+
+    function switchProfile(id, isInit = false) {
+        if (id === 'new') {
+            app.showModal('profileModal');
+            return;
+        }
+        if (!app.data.users[id]) return;
+
+        // Save old user
+        if (app.currentUser && !isInit) saveData();
+
+        app.currentUser = app.data.users[id];
+        app.data.lastActive = id;
+        saveData();
+
+        // Check Streak
+        checkStreak();
+
+        // Update UI
+        updateProfileDropdown();
+        applyTheme(app.currentUser.preferences.theme);
+        document.getElementById('practiceGrade').value = app.currentUser.grade;
+        
+        // Populate Settings
+        document.getElementById('setDisplayName').value = app.currentUser.name;
+        document.getElementById('setGrade').value = app.currentUser.grade;
+        document.getElementById('setTheme').value = app.currentUser.preferences.theme;
+        document.getElementById('setGoalProb').value = app.currentUser.goals.problems;
+        document.getElementById('setGoalTime').value = app.currentUser.goals.time;
+        document.getElementById('setSound').checked = app.currentUser.preferences.sound;
+
+        if(!isInit) switchTab('practice');
+        else renderProgress();
+        
+        updateHeaderStats();
+    }
+
+    function checkStreak() {
+        const today = new Date().toDateString();
+        if (app.currentUser.lastLogin !== today) {
+            if (app.currentUser.lastLogin) {
+                const lastDate = new Date(app.currentUser.lastLogin);
+                const diffTime = Math.abs(new Date() - lastDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+                if (diffDays === 1) {
+                    app.currentUser.streak += 1;
+                    app.currentUser.points += 50; // Streak bonus
+                } else if (diffDays > 1) {
+                    app.currentUser.streak = 0;
+                }
+            } else {
+                app.currentUser.streak = 1;
+            }
+            app.currentUser.lastLogin = today;
+            saveData();
+        }
+    }
+
+    function updateProfileDropdown() {
+        const select = document.getElementById('profileSelector');
+        select.innerHTML = '';
+        for (let uid in app.data.users) {
+            let opt = document.createElement('option');
+            opt.value = uid;
+            opt.textContent = app.data.users[uid].name;
+            if (uid === app.currentUser.id) opt.selected = true;
+            select.appendChild(opt);
+        }
+        let newOpt = document.createElement('option');
+        newOpt.value = 'new';
+        newOpt.textContent = '+ New Profile';
+        select.appendChild(newOpt);
+    }
+
+    function updateHeaderStats() {
+        if(!app.currentUser) return;
+        document.getElementById('headerStreak').innerText = `🔥 ${app.currentUser.streak} Day Streak`;
+        document.getElementById('headerPoints').innerText = `⭐ ${app.currentUser.points} Pts`;
+    }
+
+    function saveSettings() {
+        app.currentUser.name = document.getElementById('setDisplayName').value;
+        app.currentUser.grade = parseInt(document.getElementById('setGrade').value);
+        app.currentUser.preferences.theme = document.getElementById('setTheme').value;
+        app.currentUser.goals.problems = parseInt(document.getElementById('setGoalProb').value);
+        app.currentUser.goals.time = parseInt(document.getElementById('setGoalTime').value);
+        app.currentUser.preferences.sound = document.getElementById('setSound').checked;
+        saveData();
+        updateProfileDropdown();
+        alert("Settings saved!");
+    }
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        updateThemeToggleBtn(theme);
+    }
+
+    function cycleTheme() {
+        const themes = ['dark', 'light', 'aurora'];
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = themes[(themes.indexOf(current) + 1) % themes.length];
+        applyTheme(next);
+        if (app.currentUser) {
+            app.currentUser.preferences.theme = next;
+            saveData();
+        }
+    }
+
+    function updateThemeToggleBtn(theme) {
+        const btn = document.getElementById('themeToggleBtn');
+        if (!btn) return;
+        const icons = { dark: '🌙', light: '☀️', aurora: '✨' };
+        btn.textContent = icons[theme] || '🎨';
+        btn.title = `Theme: ${theme.charAt(0).toUpperCase() + theme.slice(1)} — click to switch`;
+    }
+
+    function deleteProfile() {
+        const id = app.currentUser.id;
+        delete app.data.users[id];
+        app.currentUser = null;
+        saveData();
+        const keys = Object.keys(app.data.users);
+        if(keys.length > 0) switchProfile(keys[0], true);
+        else { location.reload(); }
+    }
+
+    function resetProgress() {
+        app.currentUser.stats = { total: 0, correct: 0 };
+        app.currentUser.categories = JSON.parse(JSON.stringify(defaultCategories));
+        app.currentUser.history =[];
+        app.currentUser.mistakes =[];
+        app.currentUser.points = 0;
+        saveData();
+        alert("Progress reset.");
+        switchTab('progress');
+    }
+
+    /** --- UI HELPERS --- */
+    function switchTab(tabId) {
+        // Cleanup modes if active
+        if(app.activeModeData && app.activeModeData.interval) {
+            if(!confirm("Leave current session? Progress will be lost.")) return;
+            endSingleMode(true);
+        }
+
+        document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        
+        let targetDiv = `tab-${tabId}`;
+        if(tabId === 'timed' || tabId === 'adaptive') targetDiv = `tab-${tabId}`; // Intro screens
+        
+        document.getElementById(targetDiv).classList.add('active');
+        
+        // Highlight nav
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(n => {
+            if(n.innerText.toLowerCase().includes(tabId)) n.classList.add('active');
+        });
+
+        app.activeTab = tabId;
+        if(tabId === 'progress') renderProgress();
+        
+        // Hide test results if switching back to test
+        if(tabId === 'test') {
+            document.getElementById('testContainer').style.display = 'none';
+            document.getElementById('testResults').style.display = 'none';
+        }
+    }
+
+    app.showModal = (id) => document.getElementById(id).style.display = 'flex';
+    app.hideModal = (id) => document.getElementById(id).style.display = 'none';
+
+    function updateTip() {
+        const tip = app.mathTips[Math.floor(Math.random() * app.mathTips.length)];
+        document.getElementById('tipText').innerText = tip;
+    }
+
+    function getEncouragement() {
+        const msg = app.encouragements[Math.floor(Math.random() * app.encouragements.length)];
+        return msg.replace('{name}', app.currentUser ? app.currentUser.name : 'Superstar');
+    }
+
+    /** --- SOUND ENGINE --- */
+    function playSound(isCorrect) {
+        if(!app.currentUser || !app.currentUser.preferences.sound) return;
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            
+            if (isCorrect) {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); // G5
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.5);
+            } else {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.3);
+            }
+        } catch(e) { console.log("Audio not supported"); }
+    }
+
+    /** --- MATH ENGINE --- */
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while(b) { let t = b; b = a % b; a = t; } return a || 1; }
+    function lcm(a, b) { return (a * b) / gcd(a, b); }
+
+    function ensureCat(cat) {
+        if (!app.currentUser.categories[cat]) {
+            app.currentUser.categories[cat] = { attempted: 0, correct: 0 };
+        }
+    }
+
+    function getCategoriesForGrade(grade) {
+        if (grade <= 2) return ['addition', 'subtraction'];
+        if (grade <= 4) return ['addition', 'subtraction', 'multiplication', 'division', 'fractions'];
+        if (grade <= 6) return ['multiplication', 'division', 'fractions', 'decimals', 'percentages', 'orderOfOps'];
+        if (grade <= 8) return ['fractions', 'decimals', 'percentages', 'algebra', 'inequalities'];
+        if (grade === 9)  return ['algebra', 'algebra1', 'inequalities'];
+        if (grade === 10) return ['algebra1', 'geometry'];
+        if (grade === 11) return ['quadratics', 'trig', 'algebra1'];
+        return ['quadratics', 'trig', 'precalc']; // grade 12
+    }
+
+    function getWeakestCategory() {
+        if(!app.currentUser) return null;
+        let lowest = 1.1; // > 100%
+        let weakCat = null;
+        const cats = getCategoriesForGrade(app.currentUser.grade);
+        cats.forEach(c => {
+            const s = app.currentUser.categories[c];
+            if(s.attempted >= 3) {
+                const acc = s.correct / s.attempted;
+                if(acc < lowest) { lowest = acc; weakCat = c; }
+            } else {
+                if(!weakCat) weakCat = c; // Bias untried
+            }
+        });
+        return weakCat || cats[Math.floor(Math.random()*cats.length)];
+    }
+
+    function generateProblem(grade, forcedCategory = null, difficultyLvl = 1) {
+        const cats = getCategoriesForGrade(grade);
+        let cat = forcedCategory;
+        if (!cat || !cats.includes(cat)) {
+            cat = cats[rand(0, cats.length - 1)];
+        }
+
+        let q = "", a = "", h = "", step = "";
+        let d = Math.min(difficultyLvl, 3);
+
+        if (cat === 'addition') {
+            let max = grade <= 2 ? 20 : grade <= 4 ? 99 : 500;
+            let n1 = rand(1, max), n2 = rand(1, max);
+            q = `${n1} + ${n2}`;
+            a = (n1 + n2).toString();
+            h = `Addition finds the total. Start from the ones column and work left.`;
+            step = `1. Write ${n1} + ${n2} vertically.\n2. Add the ones digits first.\n3. Carry over if any column sums to 10 or more.\n4. Answer: ${n1} + ${n2} = ${n1+n2}`;
+        }
+        else if (cat === 'subtraction') {
+            let max = grade <= 2 ? 20 : grade <= 4 ? 99 : 500;
+            let n1 = rand(1, max), n2 = rand(1, max);
+            if (n2 > n1) { let t = n1; n1 = n2; n2 = t; }
+            q = `${n1} - ${n2}`;
+            a = (n1 - n2).toString();
+            h = `Subtraction finds the difference. Start with ${n1} and take away ${n2}.`;
+            step = `1. Write ${n1} - ${n2} vertically.\n2. Subtract the ones (borrow from tens if needed).\n3. Subtract the tens.\n4. Answer: ${n1} - ${n2} = ${n1-n2}`;
+        }
+        else if (cat === 'multiplication') {
+            let max1 = grade <= 4 ? 12 : 20 * d;
+            let max2 = grade <= 4 ? 12 : 15 * d;
+            let n1 = rand(2, max1), n2 = rand(2, max2);
+            q = `${n1} \u00D7 ${n2}`;
+            a = (n1 * n2).toString();
+            h = `Multiplication is repeated addition. ${n1} \u00D7 ${n2} means ${n2} groups of ${n1}.`;
+            step = `1. Think: ${n2} groups of ${n1}.\n2. Or break apart: ${n1} \u00D7 ${Math.floor(n2/2)*2} + ${n1} \u00D7 ${n2 - Math.floor(n2/2)*2} if helpful.\n3. Answer: ${n1} \u00D7 ${n2} = ${n1*n2}`;
+        }
+        else if (cat === 'division') {
+            let maxD = grade <= 4 ? 10 : 15 * d;
+            let divisor = rand(2, maxD), quotient = rand(2, maxD);
+            let dividend = divisor * quotient;
+            q = `${dividend} \u00F7 ${divisor}`;
+            a = quotient.toString();
+            h = `Division asks: how many times does ${divisor} fit into ${dividend}?`;
+            step = `1. Ask: ${divisor} \u00D7 ? = ${dividend}.\n2. Use the related multiplication fact.\n3. Answer: ${dividend} \u00F7 ${divisor} = ${quotient}`;
+        }
+        else if (cat === 'fractions') {
+            // Grade 3-4: same denominator. Grade 5+: different denominators.
+            if (grade <= 4) {
+                let denom = [2, 3, 4, 5, 8][rand(0, 4)];
+                let n1 = rand(1, denom - 1), n2 = rand(1, denom - 1);
+                let sumN = n1 + n2;
+                q = `${n1}/${denom} + ${n2}/${denom}`;
+                if (sumN % denom === 0) {
+                    a = (sumN / denom).toString();
+                } else if (sumN > denom) {
+                    let whole = Math.floor(sumN / denom), rem = sumN % denom, g = gcd(rem, denom);
+                    a = `${whole} ${rem/g}/${denom/g}`;
+                } else {
+                    let g = gcd(sumN, denom); a = `${sumN/g}/${denom/g}`;
+                }
+                h = `Same denominator: just add the numerators, keep the denominator.`;
+                step = `1. Denominators match (${denom}), so add numerators: ${n1} + ${n2} = ${sumN}.\n2. Write ${sumN}/${denom}.\n3. Simplify if needed.\n4. Answer: ${a}`;
+            } else {
+                let denoms = [2,3,4,5,6];
+                let d1 = denoms[rand(0,4)], d2 = denoms.filter(x=>x!==d1)[rand(0,3)];
+                let n1 = rand(1, d1-1), n2 = rand(1, d2-1);
+                let lcd_ = lcm(d1, d2), nl1 = n1*(lcd_/d1), nl2 = n2*(lcd_/d2), sumN = nl1+nl2;
+                if (sumN % lcd_ === 0) { a = (sumN/lcd_).toString(); }
+                else if (sumN > lcd_) { let w=Math.floor(sumN/lcd_),r=sumN%lcd_,g=gcd(r,lcd_); a=`${w} ${r/g}/${lcd_/g}`; }
+                else { let g=gcd(sumN,lcd_); a=`${sumN/g}/${lcd_/g}`; }
+                q = `${n1}/${d1} + ${n2}/${d2}`;
+                h = `Different denominators: find the LCD, convert both fractions, then add.`;
+                step = `1. LCD of ${d1} and ${d2} = ${lcd_}.\n2. Convert: ${n1}/${d1} = ${nl1}/${lcd_}, ${n2}/${d2} = ${nl2}/${lcd_}.\n3. Add: ${nl1}/${lcd_} + ${nl2}/${lcd_} = ${sumN}/${lcd_}.\n4. Simplify: Answer = ${a}`;
+            }
+        }
+        else if (cat === 'decimals') {
+            let n1 = rand(10, 99) / 10, n2 = rand(10, 99) / 10;
+            let useSubtract = grade >= 6 && Math.random() > 0.5;
+            if (useSubtract && n2 > n1) { let t = n1; n1 = n2; n2 = t; }
+            let op = useSubtract ? '-' : '+';
+            let res = Math.round((useSubtract ? n1 - n2 : n1 + n2) * 10) / 10;
+            q = `${n1.toFixed(1)} ${op} ${n2.toFixed(1)}`;
+            a = (res % 1 === 0 ? res.toFixed(0) : res.toFixed(1));
+            h = `Align the decimal points before calculating.`;
+            step = `1. Stack the numbers with decimal points aligned.\n2. Calculate column by column, right to left.\n3. Place the decimal point straight down.\n4. Answer: ${a}`;
+        }
+        else if (cat === 'percentages') {
+            let pcts = [10, 15, 20, 25, 30, 50, 75];
+            let pct = pcts[rand(0, pcts.length-1)];
+            let base = rand(1, 20) * 10;
+            q = `What is ${pct}% of ${base}?`;
+            a = ((pct * base) / 100).toString();
+            h = `Percent means "per hundred." Convert to a decimal, then multiply.`;
+            step = `1. Convert ${pct}% to a decimal: ${pct}% = ${pct/100}.\n2. Multiply: ${pct/100} \u00D7 ${base} = ${(pct*base)/100}.\n3. Answer: ${a}`;
+        }
+        else if (cat === 'orderOfOps') {
+            let x = rand(1, 10), y = rand(2, 9), z = rand(2, 9);
+            let ops2 = [['+','*'], ['-','*'], ['*','+']];
+            let [op1, op2] = ops2[rand(0, ops2.length-1)];
+            let expr, ans;
+            if (op1 === '+' && op2 === '*') { expr=`${x} + ${y} \u00D7 ${z}`; ans=x+y*z; }
+            else if (op1 === '-' && op2 === '*') { let big=Math.max(x,y*z); expr=`${big} - ${y} \u00D7 ${z}`; ans=big-y*z; }
+            else { expr=`${x} \u00D7 ${y} + ${z}`; ans=x*y+z; }
+            q = `${expr}`;
+            a = ans.toString();
+            h = `PEMDAS: Multiplication comes before Addition/Subtraction.`;
+            step = `1. Identify all operations in: ${expr}.\n2. Perform multiplication/division first.\n3. Then addition/subtraction left to right.\n4. Answer: ${ans}`;
+        }
+        else if (cat === 'algebra') {
+            let x = rand(1, 15*d), m = rand(2, 8), b = rand(1, 20);
+            let isSub = Math.random() > 0.5;
+            let c = isSub ? m*x - b : m*x + b;
+            q = `Solve for x: ${m}x ${isSub ? '-' : '+'} ${b} = ${c}`;
+            a = x.toString();
+            h = `Isolate x by undoing each operation using inverse operations.`;
+            step = `1. ${isSub ? 'Add' : 'Subtract'} ${b} ${isSub ? 'to' : 'from'} both sides: ${m}x = ${isSub ? c+b : c-b}.\n2. Divide both sides by ${m}: x = ${x}.\n3. Answer: x = ${x}`;
+        }
+        else if (cat === 'inequalities') {
+            let m = rand(1, 5), b = rand(1, 15);
+            let xVal = rand(1, 10);
+            let rhs = m*xVal + b + rand(1, 5);
+            let thresh = (rhs - b) / m;
+            let isInt = thresh === Math.floor(thresh);
+            let threshStr = isInt ? thresh.toString() : thresh.toFixed(2);
+            q = `Solve: ${m}x + ${b} < ${rhs}`;
+            a = `x < ${threshStr}`;
+            h = `Solve an inequality like an equation, but keep the inequality sign.`;
+            step = `1. Subtract ${b} from both sides: ${m}x < ${rhs-b}.\n2. Divide both sides by ${m}: x < ${threshStr}.\n3. Answer: ${a}`;
+        }
+        else if (cat === 'algebra1') {
+            let type = rand(0, 2);
+            if (type === 0) {
+                let x = rand(1, 20), m = rand(2, 10), b = rand(1, 25);
+                let c = m*x + b;
+                q = `Solve for x: ${m}x + ${b} = ${c}`;
+                a = x.toString();
+                h = `Isolate x using inverse operations in order.`;
+                step = `1. Subtract ${b} from both sides: ${m}x = ${c-b}.\n2. Divide by ${m}: x = ${x}.\n3. Answer: x = ${x}`;
+            } else if (type === 1) {
+                let m = rand(1, 8), b = rand(0, 10), val = rand(1, 10);
+                let res = m*val + b;
+                q = `If f(x) = ${m}x + ${b}, what is f(${val})?`;
+                a = res.toString();
+                h = `Evaluate a function by substituting the given value for x.`;
+                step = `1. Replace x with ${val}: f(${val}) = ${m}(${val}) + ${b}.\n2. Multiply: ${m} \u00D7 ${val} = ${m*val}.\n3. Add: ${m*val} + ${b} = ${res}.\n4. Answer: ${res}`;
+            } else {
+                let base = rand(2, 6), e1 = rand(1, 4), e2 = rand(1, 4);
+                if (e1 + e2 <= 6) {
+                    let result = Math.pow(base, e1+e2);
+                    q = `What is ${base}^${e1+e2}?`;
+                    a = result.toString();
+                    h = `An exponent means repeated multiplication.`;
+                    step = `1. ${base}^${e1+e2} = ${base} multiplied by itself ${e1+e2} times.\n2. Calculate step by step.\n3. Answer: ${result}`;
+                } else {
+                    q = `Simplify: ${base}^${e1} \u00D7 ${base}^${e2} (write as ${base}^n)`;
+                    a = `${base}^${e1+e2}`;
+                    h = `Same base: add the exponents when multiplying.`;
+                    step = `1. Same base (${base}), so add exponents: ${e1} + ${e2} = ${e1+e2}.\n2. Answer: ${base}^${e1+e2}`;
+                }
+            }
+        }
+        else if (cat === 'geometry') {
+            let type = rand(0, 2);
+            if (type === 0) {
+                let w = rand(2, 20), hv = rand(2, 20);
+                q = `Rectangle: width = ${w}, height = ${hv}. Find the area.`;
+                a = (w*hv).toString();
+                h = `Area of a rectangle = width \u00D7 height.`;
+                step = `1. Formula: Area = width \u00D7 height.\n2. Area = ${w} \u00D7 ${hv} = ${w*hv}.\n3. Answer: ${a}`;
+            } else if (type === 1) {
+                let r = rand(1, 10);
+                let ar = Math.round(3.14 * r * r * 100) / 100;
+                q = `Circle with radius ${r}. Find the area. (Use \u03C0\u22483.14, round to 2 decimals)`;
+                a = ar.toString();
+                h = `Area of a circle = \u03C0 \u00D7 r\u00B2.`;
+                step = `1. Area = \u03C0 \u00D7 r\u00B2 = 3.14 \u00D7 ${r}\u00B2.\n2. = 3.14 \u00D7 ${r*r}.\n3. = ${3.14*r*r}.\n4. Rounded: ${ar}`;
+            } else {
+                let triples = [[3,4,5],[5,12,13],[8,15,17],[7,24,25]];
+                let [at,bt,ct] = triples[rand(0, triples.length-1)];
+                let mult = rand(1, 3);
+                q = `Right triangle with legs ${at*mult} and ${bt*mult}. Find the hypotenuse.`;
+                a = (ct*mult).toString();
+                h = `Pythagorean theorem: a\u00B2 + b\u00B2 = c\u00B2, where c is the hypotenuse.`;
+                step = `1. a\u00B2 + b\u00B2 = c\u00B2.\n2. ${at*mult}\u00B2 + ${bt*mult}\u00B2 = ${(at*mult)**2} + ${(bt*mult)**2} = ${(at*mult)**2+(bt*mult)**2}.\n3. \u221A${(ct*mult)**2} = ${ct*mult}.\n4. Answer: ${ct*mult}`;
+            }
+        }
+        else if (cat === 'quadratics') {
+            let r1 = rand(-6, 6), r2 = rand(-6, 6);
+            let bv = -(r1+r2), cv = r1*r2;
+            let bStr = bv === 0 ? '' : (bv > 0 ? ` + ${bv}x` : ` - ${Math.abs(bv)}x`);
+            let cStr = cv === 0 ? '' : (cv > 0 ? ` + ${cv}` : ` - ${Math.abs(cv)}`);
+            q = `Solve: x\u00B2${bStr}${cStr} = 0`;
+            let sols = [r1, r2].sort((x,y)=>x-y);
+            a = sols[0] === sols[1] ? `x = ${sols[0]}` : `x = ${sols[0]}, x = ${sols[1]}`;
+            h = `Factor the quadratic or use the quadratic formula.`;
+            step = `1. Factor as (x ${r1>=0?'- '+r1:'+ '+Math.abs(r1)})(x ${r2>=0?'- '+r2:'+ '+Math.abs(r2)}) = 0.\n2. Set each factor to zero.\n3. x = ${r1} and x = ${r2}.\n4. Answer: ${a}`;
+        }
+        else if (cat === 'trig') {
+            let angleMap = {
+                0:  {sin:'0', cos:'1', tan:'0'},
+                30: {sin:'0.5', cos:'0.87', tan:'0.58'},
+                45: {sin:'0.71', cos:'0.71', tan:'1'},
+                60: {sin:'0.87', cos:'0.5', tan:'1.73'},
+                90: {sin:'1', cos:'0', tan:'undefined'}
+            };
+            let angles = [0, 30, 45, 60, 90];
+            let angle = angles[rand(0, angles.length-1)];
+            let fns = angle === 90 ? ['sin','cos'] : ['sin','cos','tan'];
+            let fn = fns[rand(0, fns.length-1)];
+            q = `What is ${fn}(${angle}\u00B0)?`;
+            a = angleMap[angle][fn];
+            h = `Recall the special angle values from the unit circle or trig table.`;
+            step = `1. Special angle: ${angle}\u00B0.\n2. Memorize: sin(0\u00B0)=0, sin(30\u00B0)=0.5, sin(45\u00B0)=0.71, sin(60\u00B0)=0.87, sin(90\u00B0)=1.\n3. cos is sin shifted: cos(0\u00B0)=1, cos(90\u00B0)=0.\n4. Answer: ${fn}(${angle}\u00B0) = ${a}`;
+        }
+        else if (cat === 'precalc') {
+            if (Math.random() > 0.5) {
+                let first = rand(1, 20), diff = rand(1, 10), n = rand(4, 10);
+                let nth = first + (n-1)*diff;
+                q = `Arithmetic sequence: first term ${first}, common difference ${diff}. What is term ${n}?`;
+                a = nth.toString();
+                h = `The nth term of an arithmetic sequence: a_n = a_1 + (n\u22121)d.`;
+                step = `1. Formula: a_n = a_1 + (n\u22121)d.\n2. a_${n} = ${first} + (${n}\u22121) \u00D7 ${diff}.\n3. = ${first} + ${(n-1)*diff}.\n4. Answer: ${nth}`;
+            } else {
+                let coeff = rand(1, 8), exp = rand(2, 6);
+                q = `Find the derivative: d/dx(${coeff}x^${exp})`;
+                a = `${coeff*exp}x^${exp-1}`;
+                h = `Power rule: d/dx(ax^n) = n\u00B7a\u00B7x^(n\u22121).`;
+                step = `1. Apply power rule: bring the exponent down as a factor.\n2. d/dx(${coeff}x^${exp}) = ${exp} \u00D7 ${coeff} \u00D7 x^(${exp}\u22121).\n3. = ${coeff*exp}x^${exp-1}.\n4. Answer: ${a}`;
+            }
+        }
+
+        return { q, a, cat, h, step };
+    }
+
+    /** --- PRACTICE MODE --- */
+    let practiceData =[];
+    function startPractice() {
+        const grade = parseInt(document.getElementById('practiceGrade').value);
+        practiceData =[];
+        for(let i=0; i<25; i++) {
+            practiceData.push(generateProblem(grade));
+        }
+        renderPracticeList();
+        document.getElementById('practiceContainer').style.display = 'block';
+    }
+
+    function renderPracticeList() {
+        const list = document.getElementById('practiceList');
+        list.innerHTML = '';
+        practiceData.forEach((p, idx) => {
+            p.idx = idx; p.solved = false; p.attempts = 0;
+            const row = document.createElement('div');
+            row.className = 'problem-row';
+            row.innerHTML = `
+                <div class="problem-text">${idx+1}. &nbsp; ${p.q} = </div>
+                <input type="text" class="problem-input" id="prac_in_${idx}" autocomplete="off">
+                <div class="problem-controls">
+                    <button class="btn btn-primary" id="prac_btn_${idx}" onclick="checkPractice(${idx})">Check</button>
+                    <button class="btn btn-secondary" style="padding:0.4rem 0.75rem; font-size:0.85rem;" onclick="toggleHelp('prac_help_${idx}')">&#128161; Hint</button>
+                </div>
+                <div class="feedback-msg" id="prac_feed_${idx}"></div>
+                <div class="help-box" id="prac_help_${idx}">
+                    <div style="font-weight:600; color:var(--primary); margin-bottom:0.35rem;">&#128161; Concept</div>
+                    <div style="margin-bottom:0.7rem;">${p.h}</div>
+                    <div style="font-weight:600; color:var(--primary); margin-bottom:0.3rem;">&#128203; Step-by-step</div>
+                    <div>${p.step.replace(/\n/g, '<br>')}</div>
+                </div>
+            `;
+            list.appendChild(row);
+
+            // Enter key support
+            document.getElementById(`prac_in_${idx}`).addEventListener("keypress", function(e) {
+                if (e.key === "Enter") checkPractice(idx);
+            });
+        });
+    }
+
+    function checkPractice(idx) {
+        const p = practiceData[idx];
+        if(p.solved) return;
+
+        const inputEl = document.getElementById(`prac_in_${idx}`);
+        const feedEl = document.getElementById(`prac_feed_${idx}`);
+        const btnEl = document.getElementById(`prac_btn_${idx}`);
+        
+        let userAns = inputEl.value.trim().toLowerCase();
+        p.attempts++;
+
+        if(userAns === p.a.toLowerCase()) {
+            p.solved = true;
+            playSound(true);
+            feedEl.innerText = getEncouragement();
+            feedEl.className = 'feedback-msg feedback-correct';
+            inputEl.disabled = true;
+            btnEl.disabled = true;
+            
+            // Track Stats
+            ensureCat(p.cat);
+            app.currentUser.stats.total++;
+            app.currentUser.stats.correct++;
+            app.currentUser.categories[p.cat].attempted++;
+            app.currentUser.categories[p.cat].correct++;
+            app.currentUser.points += 10;
+            
+        } else {
+            playSound(false);
+            if(p.attempts >= 2) {
+                feedEl.innerHTML = `Incorrect. The answer is <strong>${p.a}</strong>.`;
+                feedEl.className = 'feedback-msg feedback-incorrect';
+                p.solved = true;
+                inputEl.disabled = true;
+                btnEl.disabled = true;
+
+                // Track Stats
+                ensureCat(p.cat);
+                app.currentUser.stats.total++;
+                app.currentUser.categories[p.cat].attempted++;
+                
+                // Log mistake
+                app.currentUser.mistakes.push({ q: p.q, a: p.a, step: p.step, date: new Date().toDateString() });
+                if(app.currentUser.mistakes.length > 50) app.currentUser.mistakes.shift(); // Keep max 50
+            } else {
+                feedEl.innerText = "Try again!";
+                feedEl.className = 'feedback-msg feedback-incorrect';
+                inputEl.value = "";
+                inputEl.focus();
+            }
+        }
+        saveData();
+    }
+
+    function toggleHelp(id) {
+        const el = document.getElementById(id);
+        el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function submitPractice() {
+        let solved = practiceData.filter(p => p.solved).length;
+        if(solved < 25) {
+            if(!confirm(`You only completed ${solved}/25. Are you sure you want to finish?`)) return;
+        }
+        
+        app.currentUser.history.push({
+            date: new Date().toISOString(),
+            mode: 'Practice',
+            attempted: solved,
+            correct: practiceData.filter(p => p.attempts===1 && p.solved).length,
+            score: Math.round((practiceData.filter(p => p.attempts===1 && p.solved).length / (solved || 1)) * 100)
+        });
+        saveData();
+        document.getElementById('practiceContainer').style.display = 'none';
+        alert("Practice session recorded! View Progress tab for details.");
+        document.getElementById('practiceList').innerHTML = '';
+    }
+
+    /** --- TEST MODE --- */
+    let testData = [];
+    function startTest() {
+        testData =[];
+        const grade = app.currentUser.grade;
+        for(let i=0; i<25; i++) testData.push(generateProblem(grade));
+        
+        const list = document.getElementById('testList');
+        list.innerHTML = '';
+        testData.forEach((p, idx) => {
+            const row = document.createElement('div');
+            row.className = 'problem-row';
+            row.innerHTML = `
+                <div class="problem-text">${idx+1}. &nbsp; ${p.q} = </div>
+                <input type="text" class="problem-input" id="test_in_${idx}" autocomplete="off">
+            `;
+            list.appendChild(row);
+        });
+        document.getElementById('testContainer').style.display = 'block';
+        document.getElementById('testResults').style.display = 'none';
+    }
+
+    function submitTest() {
+        if(!confirm("Ready to submit? You cannot change answers.")) return;
+        
+        let correct = 0;
+        testData.forEach((p, idx) => {
+            let uAns = document.getElementById(`test_in_${idx}`).value.trim();
+            ensureCat(p.cat);
+            app.currentUser.stats.total++;
+            app.currentUser.categories[p.cat].attempted++;
+
+            if(uAns.toLowerCase() === p.a.toLowerCase()) {
+                correct++;
+                app.currentUser.stats.correct++;
+                app.currentUser.categories[p.cat].correct++;
+                app.currentUser.points += 15; // Test bonus
+            } else {
+                app.currentUser.mistakes.push({ q: p.q, a: p.a, step: p.step, date: new Date().toDateString() });
+            }
+        });
+
+        let score = Math.round((correct / 25) * 100);
+        app.currentUser.history.push({
+            date: new Date().toISOString(),
+            mode: 'Test',
+            attempted: 25, correct, score
+        });
+        saveData();
+
+        document.getElementById('testContainer').style.display = 'none';
+        document.getElementById('testScoreDisplay').innerText = `${score}%`;
+        document.getElementById('testResults').style.display = 'block';
+    }
+
+    /** --- SINGLE PROBLEM MODES (Timed / Adaptive) --- */
+    function startSingleMode(mode, mins = 0) {
+        document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+        document.getElementById('singleModeView').classList.add('active');
+        
+        app.activeModeData = {
+            mode: mode,
+            timeTotal: mins * 60,
+            timeLeft: mins * 60,
+            interval: null,
+            correct: 0,
+            attempted: 0,
+            currentP: null,
+            diffLvl: 1,
+            streakInMode: 0
+        };
+
+        document.getElementById('smTitle').innerText = mode === 'timed' ? `Timed Mode (${mins}m)` : `Adaptive Mode`;
+        document.getElementById('smInput').value = '';
+        document.getElementById('smFeedback').innerText = '';
+
+        if (mode === 'timed') {
+            document.getElementById('smTimer').style.display = 'block';
+            updateTimerUI();
+            app.activeModeData.interval = setInterval(() => {
+                app.activeModeData.timeLeft--;
+                updateTimerUI();
+                if(app.activeModeData.timeLeft <= 0) endSingleMode();
+            }, 1000);
+        } else {
+            document.getElementById('smTimer').style.display = 'none';
+        }
+
+        nextSingleProblem();
+
+        // Setup Enter key
+        const inputEl = document.getElementById('smInput');
+        inputEl.onkeypress = (e) => { if(e.key === "Enter") checkSingleProblem(); };
+        setTimeout(() => inputEl.focus(), 100);
+    }
+
+    function updateTimerUI() {
+        let m = Math.floor(app.activeModeData.timeLeft / 60).toString().padStart(2, '0');
+        let s = (app.activeModeData.timeLeft % 60).toString().padStart(2, '0');
+        document.getElementById('smTimer').innerText = `${m}:${s}`;
+    }
+
+    function nextSingleProblem() {
+        const data = app.activeModeData;
+        let cat = null;
+        
+        if(data.mode === 'adaptive') {
+            // Bias weak category 50% of the time
+            if(Math.random() < 0.5) cat = getWeakestCategory();
+        }
+
+        data.currentP = generateProblem(app.currentUser.grade, cat, data.diffLvl);
+        document.getElementById('smProblem').innerText = data.currentP.q;
+        document.getElementById('smInput').value = '';
+        document.getElementById('smInput').focus();
+        
+        let acc = data.attempted === 0 ? 100 : Math.round((data.correct/data.attempted)*100);
+        document.getElementById('smStats').innerText = `Solved: ${data.correct} | Accuracy: ${acc}%`;
+    }
+
+    function checkSingleProblem() {
+        const inputEl = document.getElementById('smInput');
+        const feedEl = document.getElementById('smFeedback');
+        let uAns = inputEl.value.trim().toLowerCase();
+        if(!uAns) return;
+
+        const data = app.activeModeData;
+        const p = data.currentP;
+        
+        data.attempted++;
+        ensureCat(p.cat);
+        app.currentUser.stats.total++;
+        app.currentUser.categories[p.cat].attempted++;
+
+        if(uAns === p.a.toLowerCase()) {
+            data.correct++;
+            data.streakInMode++;
+            app.currentUser.stats.correct++;
+            app.currentUser.categories[p.cat].correct++;
+            app.currentUser.points += 10;
+            playSound(true);
+            feedEl.style.color = 'var(--secondary)';
+            feedEl.innerText = "Correct!";
+
+            if(data.mode === 'adaptive' && data.streakInMode % 3 === 0) data.diffLvl++;
+
+            setTimeout(() => {
+                feedEl.innerText = '';
+                nextSingleProblem();
+            }, 500);
+        } else {
+            data.streakInMode = 0;
+            app.currentUser.mistakes.push({ q: p.q, a: p.a, step: p.step, date: new Date().toDateString() });
+            playSound(false);
+            feedEl.style.color = 'var(--danger)';
+            feedEl.innerText = `Wrong! Answer was ${p.a}`;
+            
+            if(data.mode === 'adaptive' && data.diffLvl > 1) data.diffLvl--;
+
+            setTimeout(() => {
+                feedEl.innerText = '';
+                nextSingleProblem();
+            }, 1500);
+        }
+        saveData();
+    }
+
+    function endSingleMode(aborted = false) {
+        const data = app.activeModeData;
+        if(!data) return;
+        if(data.interval) clearInterval(data.interval);
+
+        if(!aborted && data.attempted > 0) {
+            let score = Math.round((data.correct / data.attempted) * 100);
+            app.currentUser.history.push({
+                date: new Date().toISOString(),
+                mode: data.mode === 'timed' ? 'Timed' : 'Adaptive',
+                attempted: data.attempted,
+                correct: data.correct,
+                score: score
+            });
+            saveData();
+            alert(`Session Complete!\nAttempted: ${data.attempted}\nCorrect: ${data.correct}\nAccuracy: ${score}%`);
+        }
+
+        app.activeModeData = null;
+        switchTab('progress');
+    }
+
+    /** --- ANALYTICS & PROGRESS --- */
+    function renderProgress() {
+        if(!app.currentUser) return;
+        document.getElementById('dashName').innerText = app.currentUser.name;
+        
+        let t = app.currentUser.stats.total;
+        let c = app.currentUser.stats.correct;
+        let acc = t === 0 ? 0 : Math.round((c/t)*100);
+
+        document.getElementById('statTotal').innerText = t;
+        document.getElementById('statAcc').innerText = `${acc}%`;
+        document.getElementById('statStreak').innerText = app.currentUser.streak;
+
+        drawBarChart();
+        drawLineChart();
+    }
+
+    function drawBarChart() {
+        const canvas = document.getElementById('barChart');
+        const ctx = canvas.getContext('2d');
+        const cats = getCategoriesForGrade(app.currentUser.grade);
+        
+        // Collect Data
+        let labels = [];
+        let values =[];
+        cats.forEach(c => {
+            let s = app.currentUser.categories[c];
+            labels.push(c.substring(0,3).toUpperCase());
+            values.push(s.attempted === 0 ? 0 : Math.round((s.correct/s.attempted)*100));
+        });
+
+        // Draw Base
+        ctx.clearRect(0,0, canvas.width, canvas.height);
+        let w = canvas.width = canvas.parentElement.clientWidth - 48; // padding
+        let h = canvas.height = 250;
+        
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-main');
+        ctx.font = "12px sans-serif";
+        
+        let padding = 40;
+        let barW = (w - padding * 2) / cats.length - 10;
+
+        // Axes
+        ctx.beginPath(); ctx.moveTo(padding, 20); ctx.lineTo(padding, h - padding); ctx.lineTo(w - 20, h - padding);
+        ctx.strokeStyle = '#ccc'; ctx.stroke();
+
+        // Y Labels
+        ctx.fillText("100%", 5, 25);
+        ctx.fillText("50%", 10, h/2);
+        ctx.fillText("0%", 15, h - padding);
+
+        // Bars
+        let primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+        values.forEach((val, i) => {
+            let barH = (val / 100) * (h - padding * 2 - 20);
+            let x = padding + 10 + i * (barW + 10);
+            let y = h - padding - barH;
+            
+            ctx.fillStyle = primaryColor;
+            ctx.fillRect(x, y, barW, barH);
+            
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-main');
+            ctx.fillText(labels[i], x + barW/2 - 10, h - padding + 15);
+            ctx.fillText(val+"%", x + barW/2 - 10, y - 5);
+        });
+    }
+
+    function drawLineChart() {
+        const canvas = document.getElementById('lineChart');
+        const ctx = canvas.getContext('2d');
+        
+        let hist = app.currentUser.history.slice(-10); // last 10
+        if(hist.length === 0) {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            ctx.font = "14px sans-serif";
+            ctx.fillText("No session data yet.", 20, 50);
+            return;
+        }
+
+        let w = canvas.width = canvas.parentElement.clientWidth - 48;
+        let h = canvas.height = 250;
+        let padding = 40;
+
+        ctx.clearRect(0,0, w, h);
+        
+        // Axes
+        ctx.beginPath(); ctx.moveTo(padding, 20); ctx.lineTo(padding, h - padding); ctx.lineTo(w - 20, h - padding);
+        ctx.strokeStyle = '#ccc'; ctx.stroke();
+
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-main');
+        ctx.fillText("100%", 5, 25);
+        ctx.fillText("0%", 15, h - padding);
+
+        let xStep = (w - padding * 2) / Math.max(hist.length - 1, 1);
+        let primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+
+        ctx.beginPath();
+        ctx.strokeStyle = primaryColor;
+        ctx.lineWidth = 3;
+        hist.forEach((s, i) => {
+            let x = padding + i * xStep;
+            let y = h - padding - (s.score / 100) * (h - padding * 2 - 20);
+            if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        });
+        ctx.stroke();
+
+        // Points
+        ctx.fillStyle = primaryColor;
+        hist.forEach((s, i) => {
+            let x = padding + i * xStep;
+            let y = h - padding - (s.score / 100) * (h - padding * 2 - 20);
+            ctx.beginPath(); ctx.arc(x,y, 4, 0, Math.PI*2); ctx.fill();
+        });
+    }
+
+    function renderErrorReview() {
+        const list = document.getElementById('errorList');
+        list.innerHTML = '';
+        if(!app.currentUser.mistakes || app.currentUser.mistakes.length === 0) {
+            list.innerHTML = '<p>No mistakes recorded yet. Great job!</p>';
+            return;
+        }[...app.currentUser.mistakes].reverse().forEach(m => {
+            const div = document.createElement('div');
+            div.style.marginBottom = '1rem';
+            div.style.paddingBottom = '1rem';
+            div.style.borderBottom = '1px solid var(--border-color)';
+            div.innerHTML = `
+                <div style="font-weight:bold; font-size:1.1rem; margin-bottom:0.5rem;">${m.q} = <span style="color:var(--secondary)">${m.a}</span></div>
+                <div style="font-size:0.9rem; color:var(--text-muted);">
+                    <strong>Steps to solve:</strong><br>${m.step.replace(/\n/g, '<br>')}
+                </div>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    window.addEventListener('resize', () => {
+        if(app.activeTab === 'progress') {
+            drawBarChart();
+            drawLineChart();
+        }
+    });
+
+    /** --- DATA EXPORT/IMPORT --- */
+    function exportData() {
+        const dataStr = JSON.stringify(app.data);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sumrise_backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+    }
+
+    function importData(e) {
+        const file = e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const imported = JSON.parse(ev.target.result);
+                if(imported && imported.users) {
+                    app.data = imported;
+                    saveData();
+                    alert("Data imported successfully!");
+                    location.reload();
+                } else { throw new Error("Invalid format"); }
+            } catch(err) {
+                alert("Error importing file. Please ensure it is a valid SumRise JSON backup.");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+</script>
